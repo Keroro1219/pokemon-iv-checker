@@ -130,6 +130,9 @@ input[type="range"]::-moz-range-thumb {
 .card .sub { font-size: 0.8rem; color: var(--muted); }
 .recent { margin: 0 0 14px; }
 .recent .rhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.recent .rbtns { display: flex; align-items: baseline; gap: 14px; }
+.recent .clr:disabled { opacity: 0.4; cursor: default; text-decoration: none; }
+.rc.pin { border-color: var(--accent); }
 .recent .clr { font: inherit; font-size: 0.78rem; color: var(--muted); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; }
 .recent .rhead { min-height: 28px; }
 .rchips { display: flex; flex-wrap: nowrap; gap: 6px; height: 36px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -211,8 +214,9 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
         <p class="picked" id="picked"></p>
       </div>
       <div class="recent" id="recent">
-        <div class="rhead"><span class="label">最近調べたポケモン</span><button type="button" class="clr" id="clearRecent">履歴を消す</button></div>
-        <div class="rchips" id="chips"></div>
+        <div class="rhead"><span class="label">最近調べたポケモン</span><span class="rbtns"><button type="button" class="clr" id="pinbtn">📌 ピン留め</button><button type="button" class="clr" id="clearRecent">履歴を消す</button></span></div>
+        <div class="rchips" id="pinchips"></div>
+        <div class="rchips" id="chips" style="margin-top: 6px"></div>
       </div>
       <label class="check"><input type="checkbox" id="cust"> 一覧にないポケモン（種族値を自分で入力）</label>
       <div id="custom" hidden>
@@ -329,7 +333,7 @@ var DEX = [
 {"id":"pidgeot","dex":18,"name":"ピジョット","en":"Pidgeot","atk":166,"def":154,"sta":195,"evo":["pidgeot_mega"],"mega":false},
 {"id":"pidgeot_mega","dex":18,"name":"メガピジョット","en":"Pidgeot (Mega)","atk":280,"def":175,"sta":195,"evo":[],"mega":true},
 {"id":"rattata","dex":19,"name":"コラッタ","en":"Rattata","atk":103,"def":70,"sta":102,"evo":["raticate"],"mega":false},
-{"id":"rattata_alolan","dex":19,"name":"コラッタ(アローラ)","en":"Rattata (Alolan)","atk":103,"def":70,"sta":102,"evo":["raticate_alolan","raticate"],"mega":false},
+{"id":"rattata_alolan","dex":19,"name":"コラッタ(アローラ)","en":"Rattata (Alolan)","atk":103,"def":70,"sta":102,"evo":["raticate_alolan"],"mega":false},
 {"id":"raticate","dex":20,"name":"ラッタ","en":"Raticate","atk":161,"def":139,"sta":146,"evo":[],"mega":false},
 {"id":"raticate_alolan","dex":20,"name":"ラッタ(アローラ)","en":"Raticate (Alolan)","atk":135,"def":154,"sta":181,"evo":[],"mega":false},
 {"id":"spearow","dex":21,"name":"オニスズメ","en":"Spearow","atk":112,"def":60,"sta":120,"evo":["fearow"],"mega":false},
@@ -602,8 +606,8 @@ var DEX = [
 {"id":"magcargo","dex":219,"name":"マグカルゴ","en":"Magcargo","atk":139,"def":191,"sta":137,"evo":[],"mega":false},
 {"id":"swinub","dex":220,"name":"ウリムー","en":"Swinub","atk":90,"def":69,"sta":137,"evo":["piloswine"],"mega":false},
 {"id":"piloswine","dex":221,"name":"イノムー","en":"Piloswine","atk":181,"def":138,"sta":225,"evo":["mamoswine"],"mega":false},
-{"id":"corsola","dex":222,"name":"サニーゴ","en":"Corsola","atk":118,"def":156,"sta":146,"evo":["cursola"],"mega":false},
-{"id":"corsola_galarian","dex":222,"name":"サニーゴ(ガラル)","en":"Corsola (Galarian)","atk":116,"def":182,"sta":155,"evo":[],"mega":false},
+{"id":"corsola","dex":222,"name":"サニーゴ","en":"Corsola","atk":118,"def":156,"sta":146,"evo":[],"mega":false},
+{"id":"corsola_galarian","dex":222,"name":"サニーゴ(ガラル)","en":"Corsola (Galarian)","atk":116,"def":182,"sta":155,"evo":["cursola"],"mega":false},
 {"id":"remoraid","dex":223,"name":"テッポウオ","en":"Remoraid","atk":127,"def":69,"sta":111,"evo":["octillery"],"mega":false},
 {"id":"octillery","dex":224,"name":"オクタン","en":"Octillery","atk":197,"def":141,"sta":181,"evo":[],"mega":false},
 {"id":"delibird","dex":225,"name":"デリバード","en":"Delibird","atk":128,"def":90,"sta":128,"evo":[],"mega":false},
@@ -927,7 +931,7 @@ var DEX = [
 {"id":"giratina_altered","dex":487,"name":"ギラティナ(アナザーフォルム)","en":"Giratina (Altered)","atk":187,"def":225,"sta":284,"evo":[],"mega":false},
 {"id":"giratina_origin","dex":487,"name":"ギラティナ(オリジンフォルム)","en":"Giratina (Origin)","atk":225,"def":187,"sta":284,"evo":[],"mega":false},
 {"id":"cresselia","dex":488,"name":"クレセリア","en":"Cresselia","atk":152,"def":258,"sta":260,"evo":[],"mega":false},
-{"id":"phione","dex":489,"name":"フィオネ","en":"Phione","atk":162,"def":162,"sta":190,"evo":["manaphy"],"mega":false,"u":1},
+{"id":"phione","dex":489,"name":"フィオネ","en":"Phione","atk":162,"def":162,"sta":190,"evo":[],"mega":false,"u":1},
 {"id":"manaphy","dex":490,"name":"マナフィ","en":"Manaphy","atk":210,"def":210,"sta":225,"evo":[],"mega":false,"u":1},
 {"id":"darkrai","dex":491,"name":"ダークライ","en":"Darkrai","atk":285,"def":198,"sta":172,"evo":[],"mega":false},
 {"id":"shaymin_land","dex":492,"name":"シェイミ(ランドフォルム)","en":"Shaymin (Land)","atk":210,"def":210,"sta":225,"evo":[],"mega":false},
@@ -1016,8 +1020,8 @@ var DEX = [
 {"id":"sandile","dex":551,"name":"メグロコ","en":"Sandile","atk":132,"def":69,"sta":137,"evo":["krokorok"],"mega":false},
 {"id":"krokorok","dex":552,"name":"ワルビル","en":"Krokorok","atk":155,"def":90,"sta":155,"evo":["krookodile"],"mega":false},
 {"id":"krookodile","dex":553,"name":"ワルビアル","en":"Krookodile","atk":229,"def":158,"sta":216,"evo":[],"mega":false},
-{"id":"darumaka","dex":554,"name":"ダルマッカ","en":"Darumaka","atk":153,"def":86,"sta":172,"evo":["darmanitan_standard","darmanitan_galarian_zen","darmanitan_galarian_standard","darmanitan_zen"],"mega":false},
-{"id":"darumaka_galarian","dex":554,"name":"ダルマッカ(ガラル)","en":"Darumaka (Galarian)","atk":153,"def":86,"sta":172,"evo":["darmanitan_galarian_standard"],"mega":false},
+{"id":"darumaka","dex":554,"name":"ダルマッカ","en":"Darumaka","atk":153,"def":86,"sta":172,"evo":["darmanitan_standard","darmanitan_zen"],"mega":false},
+{"id":"darumaka_galarian","dex":554,"name":"ダルマッカ(ガラル)","en":"Darumaka (Galarian)","atk":153,"def":86,"sta":172,"evo":["darmanitan_galarian_standard","darmanitan_galarian_zen"],"mega":false},
 {"id":"darmanitan_galarian_standard","dex":555,"name":"ヒヒダルマ(ガラル)","en":"Darmanitan (Galarian)","atk":263,"def":114,"sta":233,"evo":[],"mega":false},
 {"id":"darmanitan_galarian_zen","dex":555,"name":"ヒヒダルマ(ガラル・ダルマモード)","en":"Darmanitan (Galarian Zen)","atk":323,"def":123,"sta":233,"evo":[],"mega":false,"u":1},
 {"id":"darmanitan_standard","dex":555,"name":"ヒヒダルマ(ノーマルモード)","en":"Darmanitan (Standard)","atk":263,"def":114,"sta":233,"evo":[],"mega":false},
@@ -1038,7 +1042,7 @@ var DEX = [
 {"id":"archeops","dex":567,"name":"アーケオス","en":"Archeops","atk":292,"def":139,"sta":181,"evo":[],"mega":false},
 {"id":"trubbish","dex":568,"name":"ヤブクロン","en":"Trubbish","atk":96,"def":122,"sta":137,"evo":["garbodor"],"mega":false},
 {"id":"garbodor","dex":569,"name":"ダストダス","en":"Garbodor","atk":181,"def":164,"sta":190,"evo":[],"mega":false},
-{"id":"zorua","dex":570,"name":"ゾロア","en":"Zorua","atk":153,"def":78,"sta":120,"evo":["zoroark","zoroark_hisuian"],"mega":false},
+{"id":"zorua","dex":570,"name":"ゾロア","en":"Zorua","atk":153,"def":78,"sta":120,"evo":["zoroark"],"mega":false},
 {"id":"zorua_hisuian","dex":570,"name":"ゾロア(ヒスイ)","en":"Zorua (Hisuian)","atk":162,"def":79,"sta":111,"evo":["zoroark_hisuian"],"mega":false},
 {"id":"zoroark","dex":571,"name":"ゾロアーク","en":"Zoroark","atk":250,"def":127,"sta":155,"evo":[],"mega":false},
 {"id":"zoroark_hisuian","dex":571,"name":"ゾロアーク(ヒスイ)","en":"Zoroark (Hisuian)","atk":261,"def":128,"sta":146,"evo":[],"mega":false},
@@ -1203,8 +1207,8 @@ var DEX = [
 {"id":"dedenne","dex":702,"name":"デデンネ","en":"Dedenne","atk":164,"def":134,"sta":167,"evo":[],"mega":false},
 {"id":"carbink","dex":703,"name":"メレシー","en":"Carbink","atk":95,"def":285,"sta":137,"evo":[],"mega":false},
 {"id":"goomy","dex":704,"name":"ヌメラ","en":"Goomy","atk":101,"def":112,"sta":128,"evo":["sliggoo","sliggoo_hisuian"],"mega":false},
-{"id":"sliggoo","dex":705,"name":"ヌメイル","en":"Sliggoo","atk":159,"def":176,"sta":169,"evo":["goodra","goodra_hisuian"],"mega":false},
-{"id":"sliggoo_hisuian","dex":705,"name":"ヌメイル(ヒスイ)","en":"Sliggoo (Hisuian)","atk":153,"def":190,"sta":151,"evo":["goodra"],"mega":false},
+{"id":"sliggoo","dex":705,"name":"ヌメイル","en":"Sliggoo","atk":159,"def":176,"sta":169,"evo":["goodra"],"mega":false},
+{"id":"sliggoo_hisuian","dex":705,"name":"ヌメイル(ヒスイ)","en":"Sliggoo (Hisuian)","atk":153,"def":190,"sta":151,"evo":["goodra_hisuian"],"mega":false},
 {"id":"goodra","dex":706,"name":"ヌメルゴン","en":"Goodra","atk":220,"def":242,"sta":207,"evo":[],"mega":false},
 {"id":"goodra_hisuian","dex":706,"name":"ヌメルゴン(ヒスイ)","en":"Goodra (Hisuian)","atk":211,"def":255,"sta":190,"evo":[],"mega":false},
 {"id":"klefki","dex":707,"name":"クレッフィ","en":"Klefki","atk":160,"def":179,"sta":149,"evo":[],"mega":false},
@@ -1381,8 +1385,8 @@ var DEX = [
 {"id":"chewtle","dex":833,"name":"カムカメ","en":"Chewtle","atk":114,"def":85,"sta":137,"evo":["drednaw"],"mega":false,"u":1},
 {"id":"drednaw","dex":834,"name":"カジリガメ","en":"Drednaw","atk":213,"def":164,"sta":207,"evo":[],"mega":false,"u":1},
 {"id":"yamper","dex":835,"name":"ワンパチ","en":"Yamper","atk":80,"def":90,"sta":153,"evo":["boltund"],"mega":false},
-{"id":"boltund","dex":836,"name":"パルスワン","en":"Boltund","atk":197,"def":131,"sta":170,"evo":["carkol"],"mega":false},
-{"id":"rolycoly","dex":837,"name":"タンドン","en":"Rolycoly","atk":73,"def":91,"sta":102,"evo":["carkol","coalossal"],"mega":false},
+{"id":"boltund","dex":836,"name":"パルスワン","en":"Boltund","atk":197,"def":131,"sta":170,"evo":[],"mega":false},
+{"id":"rolycoly","dex":837,"name":"タンドン","en":"Rolycoly","atk":73,"def":91,"sta":102,"evo":["carkol"],"mega":false},
 {"id":"carkol","dex":838,"name":"トロッゴン","en":"Carkol","atk":114,"def":157,"sta":190,"evo":["coalossal"],"mega":false},
 {"id":"coalossal","dex":839,"name":"セキタンザン","en":"Coalossal","atk":146,"def":198,"sta":242,"evo":[],"mega":false},
 {"id":"applin","dex":840,"name":"カジッチュ","en":"Applin","atk":71,"def":116,"sta":120,"evo":["flapple","appletun","dipplin"],"mega":false},
@@ -1679,6 +1683,7 @@ var DEX = [
   // ブラウザに印を残す方法だと、ブラウザの保存が消えたときに別の端末と見なされてしまうので、使わない。
   var DEVICE = (window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches) ? "touch" : "pc";
   var cmp = [], CMP_MAX = 6;
+  var pins = [], PIN_MAX = 10;
   var recent = [], touched = false, stateRef = null, lastBody = "", saving = false, pendingDb = null, saveTimer = null, resetScroll = false;
 
   function readLocal() {
@@ -1694,14 +1699,16 @@ var DEX = [
 
   function snapshotState() {
     var iv = [ia.value, idf.value, is_.value].map(function (v) { var n = Math.floor(+v); return n >= 0 && n <= 15 ? n : 0; });
-    return { v: 2, t: Date.now(), recent: recent.slice(), name: cur ? cur.key : null, iv: iv, league: $("league").value, cap: $("cap").value, cmp: cmp.map(function (e) { return [e.k, e.a, e.d, e.s]; }) };
+    return { v: 2, t: Date.now(), recent: recent.slice(), name: cur ? cur.key : null, iv: iv, league: $("league").value, cap: $("cap").value, cmp: cmp.map(function (e) { return [e.k, e.a, e.d, e.s]; }), pins: pins.slice() };
   }
-  function bodyOf(st) { return JSON.stringify([st.recent || [], st.name || null, st.iv || [0, 0, 0], String(st.league), String(st.cap), st.cmp || []]); }
+  function bodyOf(st) { return JSON.stringify([st.recent || [], st.name || null, st.iv || [0, 0, 0], String(st.league), String(st.cap), st.cmp || [], st.pins || []]); }
 
   // 保存してあった内容を画面に戻す
   function applyState(st) {
-    recent = (Array.isArray(st.recent) ? st.recent : []).filter(function (k) { return BY[k]; }).slice(0, RECENT_MAX);
+    recent = (Array.isArray(st.recent) ? st.recent : []).filter(function (k, i, a) { return BY[k] && a.indexOf(k) === i; });
     // 名前と個体値は、開くたびに空・0/0/0から始める（履歴・リーグ・レベル上限だけ戻す）
+    pins = (Array.isArray(st.pins) ? st.pins : []).filter(function (k, i, a) { return BY[k] && a.indexOf(k) === i; }).slice(0, PIN_MAX);
+    trimRecent();
     cmp = (Array.isArray(st.cmp) ? st.cmp : []).filter(function (r) {
       return Array.isArray(r) && BY[r[0]] && [r[1], r[2], r[3]].every(function (v) { return Math.floor(v) === v && v >= 0 && v <= 15; });
     }).slice(0, CMP_MAX).map(function (r) { return { k: r[0], a: r[1], d: r[2], s: r[3] }; });
@@ -1737,7 +1744,12 @@ var DEX = [
     if (valid && Array.isArray(rm.recent)) {
       var seen = {}, merged = [];
       recent.concat(rm.recent).forEach(function (k) { if (BY[k] && !seen[k]) { seen[k] = 1; merged.push(k); } });
-      recent = merged.slice(0, RECENT_MAX); drawRecent();
+      recent = merged; trimRecent(); drawRecent();
+    }
+    if (valid && Array.isArray(rm.pins)) {
+      var pseen = {}, pm = [];
+      pins.concat(rm.pins).forEach(function (k) { if (BY[k] && !pseen[k]) { pseen[k] = 1; pm.push(k); } });
+      pins = pm.slice(0, PIN_MAX); trimRecent(); drawRecent();
     }
     var st = snapshotState();
     if (!valid || bodyOf(rm) !== bodyOf(st)) { lastBody = bodyOf(st); writeLocal(st); pendingDb = st; pumpDb(); }
@@ -1768,37 +1780,59 @@ var DEX = [
   window.addEventListener("pagehide", flushSave);
 
   // 履歴に入れる。bump が true のときは先頭に移す。false のときは、まだ無い場合だけ先頭に足す（ボタンの並びを勝手に変えないため）。
+  // ピン留めしたものは数に入れず、そうでないものを新しい順に10匹まで残す
+  function trimRecent() {
+    var n = 0;
+    recent = recent.filter(function (k) { return pins.indexOf(k) > -1 || ++n <= RECENT_MAX; });
+  }
   function pushRecent(sp, bump) {
     if (!sp || sp.key === "custom") return;
     var has = recent.indexOf(sp.key) > -1;
     if (has && !bump) return;
     if (recent[0] === sp.key) return;
-    recent = [sp.key].concat(recent.filter(function (k) { return k !== sp.key; })).slice(0, RECENT_MAX);
+    recent = [sp.key].concat(recent.filter(function (k) { return k !== sp.key; }));
+    trimRecent();
     resetScroll = true;
   }
   function drawRecent() {
     var box = $("chips");
-    $("clearRecent").style.visibility = recent.length ? "visible" : "hidden";
-    box.innerHTML = recent.length ? recent.map(function (k) {
-      return '<button type="button" class="rc" data-key="' + k + '" aria-pressed="' + (!!cur && cur.key === k) + '">' + BY[k].name + '</button>';
-    }).join("") : '<span class="rempty">ここに、調べたポケモンが並びます</span>';
+    var rest = recent.filter(function (k) { return pins.indexOf(k) < 0; });
+    $("clearRecent").style.visibility = rest.length ? "visible" : "hidden";
+    var canPin = !!cur && cur.key !== "custom" && !cust.checked;
+    var isPinned = canPin && pins.indexOf(cur.key) > -1;
+    $("pinbtn").textContent = isPinned ? "📌 ピンを外す" : "📌 ピン留め";
+    $("pinbtn").disabled = !canPin || (!isPinned && pins.length >= PIN_MAX);
+    function chip(k) {
+      var pn = pins.indexOf(k) > -1;
+      return '<button type="button" class="rc' + (pn ? ' pin' : '') + '" data-key="' + k + '" aria-pressed="' + (!!cur && cur.key === k) + '">' + (pn ? '📌 ' : '') + BY[k].name + '</button>';
+    }
+    $("pinchips").innerHTML = pins.length ? pins.map(chip).join("") : '<span class="rempty">ピン留めしたポケモンが、ここに並びます</span>';
+    box.innerHTML = rest.length ? rest.map(chip).join("") : '<span class="rempty">ここに、調べたポケモンが並びます</span>';
     if (resetScroll) { box.scrollLeft = 0; resetScroll = false; }
   }
   // マウスのホイールでも、履歴を横に動かせるようにする
-  $("chips").addEventListener("wheel", function (e) {
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { this.scrollLeft += e.deltaY; e.preventDefault(); }
-  }, { passive: false });
+  ["chips", "pinchips"].forEach(function (id) {
+    $(id).addEventListener("wheel", function (e) {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { this.scrollLeft += e.deltaY; e.preventDefault(); }
+    }, { passive: false });
+  });
 
   function choose(sp, fromRecent) {
     cur = sp; nameIn.value = sp.name; activeKey = sp.key; hideSug();
     pushRecent(sp, true);   // 履歴のボタンを押したときも、先頭に移す
     onUserEdit("name");
   }
-  $("chips").addEventListener("click", function (e) {
+  ["chips", "pinchips"].forEach(function (id) { $(id).addEventListener("click", function (e) {
     var b = e.target.closest(".rc"); if (!b || !BY[b.getAttribute("data-key")]) return;
     choose(BY[b.getAttribute("data-key")], true);
+  }); });
+  $("clearRecent").addEventListener("click", function () { recent = recent.filter(function (k) { return pins.indexOf(k) > -1; }); drawRecent(); touched = true; scheduleSave(); });
+  $("pinbtn").addEventListener("click", function () {
+    if (!cur || cur.key === "custom") return;
+    var i = pins.indexOf(cur.key);
+    if (i > -1) pins.splice(i, 1); else if (pins.length < PIN_MAX) pins.unshift(cur.key); else return;
+    trimRecent(); drawRecent(); touched = true; scheduleSave();
   });
-  $("clearRecent").addEventListener("click", function () { recent = []; drawRecent(); touched = true; scheduleSave(); });
   function markOn() {
     Array.prototype.forEach.call(sug.querySelectorAll("button"), function (b, i) { b.classList.toggle("on", i === sugOn); });
   }
